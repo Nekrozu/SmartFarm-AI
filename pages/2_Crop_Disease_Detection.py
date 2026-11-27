@@ -1,4 +1,5 @@
-
+from pathlib import Path
+from io import BytesIO
 import streamlit as st
 import torch
 import pandas as pd
@@ -97,20 +98,82 @@ detection_tab, methodology_tab = st.tabs([
 ])
 
 
+
 with detection_tab:
 
-    st.subheader("Upload a crop photograph")
+    st.subheader("Select a crop photograph")
 
-    uploaded_file = st.file_uploader(
-        "Choose a clear photograph of a single crop leaf",
-        type=["jpg", "jpeg", "png", "webp"]
+    sample_dir = (
+        Path(__file__).resolve().parent.parent
+        / "assets"
+        / "samples"
     )
+
+    samples = {
+        "Healthy tomato": "tomato_healthy.jpg",
+        "Tomato early blight": "tomato_early_blight.jpg",
+        "Tomato late blight": "tomato_late_blight.jpg"
+    }
+
+    source = st.radio(
+        "Image source",
+        ["Use demonstration sample", "Upload your own image"],
+        horizontal=True
+    )
+
+    uploaded_file = None
+    image_caption = "Uploaded crop photograph"
+
+    if source == "Use demonstration sample":
+
+        selected_sample = st.selectbox(
+            "Choose a demonstration image",
+            list(samples.keys())
+        )
+
+        sample_path = sample_dir / samples[selected_sample]
+
+        if sample_path.exists():
+
+            uploaded_file = BytesIO(
+                sample_path.read_bytes()
+            )
+
+            image_caption = selected_sample
+
+            st.caption(
+                "Source: PlantVillage Dataset — "
+                "CC BY-SA 3.0. "
+                "Demonstration sample only."
+            )
+
+            st.caption(
+                "This photograph may overlap with "
+                "the model's training data."
+            )
+
+        else:
+
+            st.error(
+                f"Sample image not found: {sample_path.name}"
+            )
+
+    else:
+
+        uploaded_file = st.file_uploader(
+            "Upload a clear photograph of a crop leaf",
+            type=["jpg", "jpeg", "png", "webp"]
+        )
 
     if uploaded_file is not None:
 
         try:
 
-            if uploaded_file.size > 10 * 1024 * 1024:
+            uploaded_file.seek(0, 2)
+            file_size = uploaded_file.tell()
+            uploaded_file.seek(0)
+
+            if file_size > 10 * 1024 * 1024:
                 st.error("Please upload an image below 10 MB.")
                 st.stop()
 
@@ -125,8 +188,10 @@ with detection_tab:
 
         except Exception:
 
-            st.error("Unable to read the uploaded image.")
+            st.error("Unable to read the selected image.")
             st.stop()
+
+
 
         left, right = st.columns(2)
 
@@ -134,7 +199,7 @@ with detection_tab:
 
             st.image(
                 image,
-                caption="Uploaded crop photograph",
+                caption=image_caption,
                 use_container_width=True
             )
 

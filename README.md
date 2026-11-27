@@ -1,35 +1,116 @@
-# SmartFarm AI — educational proof of concept
 
-A supplementary conceptual-design demonstration. This is not a real irrigation controller, and no farm data or equipment is connected. All scenario values and training targets are synthetic. Crop disease recognition and yield prediction are planned only, not simulated as fake model outputs.
+# SmartFarm AI
 
-## Run locally (Windows PowerShell, Python 3.11 or 3.12)
+An academic hybrid AI-powered agricultural decision
+support prototype developed for CS6226 — Artificial
+Intelligence and Machine Learning.
 
-```powershell
-py -3.12 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
-.\.venv\Scripts\python.exe -m pytest -q
-.\.venv\Scripts\python.exe -m streamlit run app.py
-```
+## Live Application
 
-Use `py -3.11` instead if Python 3.12 is not installed. No API keys are required.
+https://cs6226-smartfarm-ai.streamlit.app/
 
-## What to try
+## Features
 
-1. Analyse the default 26% moisture scenario; review predicted moisture for seven water-depth options. Try 22% moisture to see a conservative manual-review outcome.
-2. Set the forecast rainfall to 9 mm or sensor age to 3 hours, then analyse again. Advice should be escalated or blocked respectively.
-3. Record a farmer review and export the session decision log.
-4. Open Model evaluation to inspect real calculations on the synthetic holdout and download the generated data.
+- Intelligent irrigation using Random Forest regression
+- Crop yield prediction using Random Forest regression
+- Crop disease detection using a pretrained MobileNetV2 CNN
+- Rule-based irrigation safety agent
+- Human-in-the-loop farmer approval
+- Model evaluation and baseline comparisons
+- Prediction uncertainty intervals
+- Agricultural dataset exploration
+- Interactive Streamlit dashboard
 
-## Model and limitations
+## Recorded Development Results
 
-Random Forest estimates next-day moisture from simulated current conditions and candidate irrigation depth. The training/calibration/test split holds out complete synthetic fields (21/4/5). The reference is persistence (current moisture), not a full FAO-56 implementation. The 90% nominal calibration residual band is assessed on synthetic holdout fields; real calibration and causal validity are unknown. Thresholds, water depths and the simulator are illustrative. No live actions occur. Session logs reset when the session ends. A modification is a request for manual review, not a validated action.
+| Model | Metric | Result |
+|---|---|---:|
+| Irrigation | MAE (percentage points) | 1.28 |
+| Irrigation baseline | MAE (percentage points) | 3.63 |
+| Crop yield | MAE (kg/m²) | 0.302 |
+| Crop yield | RMSE (kg/m²) | 0.401 |
+| Crop yield | R² | 0.849 |
+| Crop yield baseline | MAE (kg/m²) | 0.625 |
 
-## Deploy
+Regression results were obtained using synthetic data.
+They do not establish real-world agricultural accuracy.
 
-Publish this directory to a GitHub repository with `app.py` and `requirements.txt` at its root. Go to https://share.streamlit.io/, connect GitHub and choose Create app. Choose the repository, main branch, `app.py` and Python 3.12 (Advanced settings if available). Deploy and test the resulting URL in a private browser window before sharing. See https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy. Do not upload your report, student IDs, passwords or keys. Check anonymous assessment and AI-assistance rules before sharing a personal repository URL.
+The original irrigation and safety test suite passed
+9 of 9 automated tests. Three labelled PlantVillage
+photographs were also successfully classified during
+manual functionality testing.
 
-## References
+These image tests are not independent CNN validation.
 
-- Breiman (2001), Random forests. https://doi.org/10.1023/A:1010933404324
-- Allen et al. (1998), FAO-56. https://www.fao.org/4/X0490E/x0490e00.htm (proposed future comparison, not implemented)
-- NIST (2023), AI Risk Management Framework. https://doi.org/10.6028/NIST.AI.100-1
+## Technology Stack
+
+- Python 3.13
+- Streamlit
+- Scikit-learn
+- PyTorch
+- Hugging Face Transformers
+- Pandas
+- NumPy
+- Plotly
+
+## Run Locally
+
+Create a virtual environment:
+
+    py -3.13 -m venv .venv
+
+Install dependencies:
+
+    .\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+
+Run automated tests:
+
+    .\.venv\Scripts\python.exe -m pytest -q
+
+Launch the application:
+
+    .\.venv\Scripts\python.exe -m streamlit run app.py
+
+## Limitations
+
+This is an educational proof of concept.
+
+The regression models use synthetic agricultural data.
+The disease detection module integrates a third-party
+pretrained CNN rather than a model independently trained
+by SmartFarm.
+
+No physical equipment is controlled. Farmer decisions
+are simulated and session-based.
+
+Independent field validation is necessary before any
+real-world deployment.
+
+## Model and Dataset Attribution
+
+CNN:
+https://huggingface.co/neghani/plantvillage-mobilenetv2
+
+PlantVillage Dataset (CC BY-SA 3.0):
+https://github.com/spMohanty/PlantVillage-Dataset
+
+Demonstration image provenance is documented in
+assets/samples/SOURCES.md.
+
+## Academic References
+
+- Breiman (2001). Random Forests.
+  https://doi.org/10.1023/A:1010933404324
+
+- Liakos et al. (2018). Machine Learning in Agriculture.
+  https://doi.org/10.3390/s18082674
+
+- Mohanty et al. (2016). Using Deep Learning for
+  Image-Based Plant Disease Detection.
+  https://doi.org/10.3389/fpls.2016.01419
+
+- Allen et al. (1998). FAO-56 Crop Evapotranspiration.
+  Proposed future evaluation baseline, not implemented.
+
+- NIST (2023). AI Risk Management Framework.
+  https://doi.org/10.6028/NIST.AI.100-1
