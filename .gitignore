@@ -1,0 +1,31 @@
+# Python virtual environment
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# IDE settings
+.vscode/
+
+# Credentials and secrets
+.env
+.env.*
+.streamlit/secrets.toml
+
+# Model caches
+.cache/
+huggingface_cache/
+*.safetensors
+*.pth
+*.pt
+
+# Private academic documents
+*.docx
+*.pdf
+
+# Temporary files
+*.log
+*.zip
